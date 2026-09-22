@@ -2,24 +2,39 @@ import SwiftUI
 
 struct SettingsView: View {
     @AppStorage("settings.appLockEnabled") private var appLockEnabled = false
-    @AppStorage("settings.ocrLanguage") private var ocrLanguage = "en-US"
+    @AppStorage("ocr.languages") private var ocrLanguagesCSV = "en-US"
+    @AppStorage("settings.appearance") private var appearanceMode = 0
     @AppStorage("settings.pdfQuality") private var pdfQuality = PDFQuality.balanced.rawValue
-    @State private var showSubscription = false
+    @State private var showLanguagePicker = false
+    @State private var selectedLanguages: Set<OCRLanguage> = []
+
+    private var languageSummary: String {
+        selectedLanguages.isEmpty ? "None" : selectedLanguages.sorted { $0.name < $1.name }.map(\.name).joined(separator: ", ")
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Premium") {
-                    Button { showSubscription = true } label: {
-                        Label("PDF Converter Premium", systemImage: "crown.fill")
-                            .foregroundStyle(AppTheme.primary)
-                    }
-                }
                 Section("Preferences") {
+                    Picker("Appearance", selection: $appearanceMode) {
+                        Text("System").tag(0)
+                        Text("Light").tag(1)
+                        Text("Dark").tag(2)
+                    }
                     Picker("PDF Quality", selection: $pdfQuality) {
                         ForEach(PDFQuality.allCases) { Text($0.rawValue).tag($0.rawValue) }
                     }
-                    TextField("OCR Language", text: $ocrLanguage)
+                    Button { showLanguagePicker = true } label: {
+                        HStack {
+                            Text("OCR Languages")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(languageSummary)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                        }
+                    }
                 }
                 Section("Security") {
                     Toggle("App Lock", isOn: $appLockEnabled)
@@ -31,13 +46,19 @@ struct SettingsView: View {
                 }
                 Section("Support") {
                     Link("Help & Support", destination: URL(string: "mailto:support@pdfmasterai.example")!)
-                    Text("Version 1.0")
+                    Text("Version \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")")
                         .foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Settings")
-            .sheet(isPresented: $showSubscription) {
-                NavigationStack { SubscriptionView() }
+            .onAppear {
+                selectedLanguages = Set(ocrLanguagesCSV.components(separatedBy: ",").compactMap { code in OCRLanguage.all.first(where: { $0.code == code }) })
+            }
+            .onChange(of: selectedLanguages) { _, langs in
+                ocrLanguagesCSV = langs.map(\.code).joined(separator: ",")
+            }
+            .sheet(isPresented: $showLanguagePicker) {
+                OCRLanguagePickerSheet(selectedLanguages: $selectedLanguages)
             }
         }
     }

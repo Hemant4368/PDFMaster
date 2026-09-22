@@ -8,10 +8,6 @@ struct RedactPDFView: View {
     @State private var showPicker = false
     @State private var pageCount = 0
     @State private var pageIndex = 0
-    @State private var regionX: String = "50"
-    @State private var regionY: String = "100"
-    @State private var regionW: String = "200"
-    @State private var regionH: String = "30"
     @State private var regions: [(pageIndex: Int, rect: CGRect)] = []
     @State private var title = "Redacted PDF"
     @State private var savedDocument: DocumentRecord?
@@ -52,18 +48,15 @@ struct RedactPDFView: View {
                     }
                 }
 
-                Section {
-                    Stepper("Page \(pageIndex + 1) of \(pageCount)", value: $pageIndex, in: 0...(pageCount - 1))
-                    coordinateRow(label: "X", value: $regionX)
-                    coordinateRow(label: "Y", value: $regionY)
-                    coordinateRow(label: "Width", value: $regionW)
-                    coordinateRow(label: "Height", value: $regionH)
-                    Button("Add Redaction") { addRegion() }
-                        .foregroundStyle(AppTheme.primary)
-                } header: {
-                    Text("Add Redaction Region")
-                } footer: {
-                    Text("Coordinates are in PDF points from the top-left corner of the page.")
+                if let doc = PDFDocument(url: url) {
+                    Section {
+                        RedactInteractivePDFView(document: doc, regions: $regions, currentPageIndex: $pageIndex)
+                            .frame(height: 400)
+                    } header: {
+                        Text("Draw Redactions (Page \(pageIndex + 1))")
+                    } footer: {
+                        Text("Drag on the PDF to mark areas for redaction.")
+                    }
                 }
 
                 if !regions.isEmpty {
@@ -73,7 +66,7 @@ struct RedactPDFView: View {
                             HStack {
                                 Text("Page \(r.pageIndex + 1)")
                                 Spacer()
-                                Text("(\(Int(r.rect.minX)), \(Int(r.rect.minY))) \(Int(r.rect.width))\u{00D7}\(Int(r.rect.height))")
+                                Text("\(Int(r.rect.width))\u{00D7}\(Int(r.rect.height))")
                                     .foregroundStyle(.secondary)
                                     .font(.caption)
                             }
@@ -105,26 +98,6 @@ struct RedactPDFView: View {
         .alert("Redact PDF", isPresented: .constant(errorMessage != nil)) {
             Button("OK") { errorMessage = nil }
         } message: { Text(errorMessage ?? "") }
-    }
-
-    @ViewBuilder private func coordinateRow(label: String, value: Binding<String>) -> some View {
-        HStack {
-            Text(label).frame(width: 60, alignment: .leading)
-            TextField("0", text: value)
-                .keyboardType(.numbersAndPunctuation)
-                .multilineTextAlignment(.trailing)
-            Text("pt").foregroundStyle(.secondary)
-        }
-    }
-
-    private func addRegion() {
-        guard let x = Double(regionX), let y = Double(regionY),
-              let w = Double(regionW), let h = Double(regionH),
-              w > 0, h > 0 else {
-            errorMessage = "Enter valid positive numbers for all coordinates."
-            return
-        }
-        regions.append((pageIndex: pageIndex, rect: CGRect(x: x, y: y, width: w, height: h)))
     }
 
     private func generatePreview() async {

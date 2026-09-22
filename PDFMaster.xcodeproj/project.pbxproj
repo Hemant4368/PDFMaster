@@ -7,11 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		288959FC05E277DC80677D49 /* Pods_PDF_Converter.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E295B5FB35DE3545D6126126 /* Pods_PDF_Converter.framework */; };
 		3D56A9413002E42500AB2B1D /* PDFMasterShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3D56A9373002E42500AB2B1D /* PDFMasterShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4A1000010000000000000001 /* PDFKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A1000010000000000000002 /* PDFKit.framework */; };
 		4A1000010000000000000003 /* Vision.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A1000010000000000000004 /* Vision.framework */; };
 		4A1000010000000000000005 /* VisionKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A1000010000000000000006 /* VisionKit.framework */; };
 		4A1000010000000000000007 /* PencilKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A1000010000000000000008 /* PencilKit.framework */; };
+		B2C3F7AD11817790A5D87A59 /* Pods_PDFMasterShareExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 739F7C8453480362D5848F46 /* Pods_PDFMasterShareExtension.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +41,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		09CF1225391C76E296B65AE8 /* Pods-PDFMasterShareExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PDFMasterShareExtension.debug.xcconfig"; path = "Target Support Files/Pods-PDFMasterShareExtension/Pods-PDFMasterShareExtension.debug.xcconfig"; sourceTree = "<group>"; };
+		3800329BFFA3557C06FEE958 /* Pods-PDF Converter.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PDF Converter.debug.xcconfig"; path = "Target Support Files/Pods-PDF Converter/Pods-PDF Converter.debug.xcconfig"; sourceTree = "<group>"; };
 		3D56A9373002E42500AB2B1D /* PDFMasterShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PDFMasterShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D56A9493002E47F00AB2B1D /* PDF Converter.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PDF Converter.entitlements"; sourceTree = "<group>"; };
 		3D56A94B3002E54700AB2B1D /* PDF-Master-AI-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "PDF-Master-AI-Info.plist"; sourceTree = "<group>"; };
@@ -47,10 +51,14 @@
 		4A1000010000000000000006 /* VisionKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = VisionKit.framework; path = System/Library/Frameworks/VisionKit.framework; sourceTree = SDKROOT; };
 		4A1000010000000000000008 /* PencilKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PencilKit.framework; path = System/Library/Frameworks/PencilKit.framework; sourceTree = SDKROOT; };
 		4A1000010000000000000009 /* PDF Converter.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PDF Converter.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		60EBD518155E042C2A428D11 /* Pods-PDF Converter.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PDF Converter.release.xcconfig"; path = "Target Support Files/Pods-PDF Converter/Pods-PDF Converter.release.xcconfig"; sourceTree = "<group>"; };
+		739F7C8453480362D5848F46 /* Pods_PDFMasterShareExtension.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PDFMasterShareExtension.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		8B7E520A4ED4724DF4426029 /* Pods-PDFMasterShareExtension.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PDFMasterShareExtension.release.xcconfig"; path = "Target Support Files/Pods-PDFMasterShareExtension/Pods-PDFMasterShareExtension.release.xcconfig"; sourceTree = "<group>"; };
+		E295B5FB35DE3545D6126126 /* Pods_PDF_Converter.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_PDF_Converter.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3D56A9423002E42500AB2B1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		3D56A9423002E42500AB2B1D /* Exceptions for "PDFMasterShareExtension" folder in "PDFMasterShareExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -60,8 +68,29 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		3D56A9383002E42500AB2B1D /* PDFMasterShareExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D56A9423002E42500AB2B1D /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = PDFMasterShareExtension; sourceTree = "<group>"; };
-		4A1000010000000000000010 /* PDFMaster */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = PDFMaster; sourceTree = "<group>"; };
+		3D56A9383002E42500AB2B1D /* PDFMasterShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				3D56A9423002E42500AB2B1D /* Exceptions for "PDFMasterShareExtension" folder in "PDFMasterShareExtension" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PDFMasterShareExtension;
+			sourceTree = "<group>";
+		};
+		4A1000010000000000000010 /* PDFMaster */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = PDFMaster;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +98,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B2C3F7AD11817790A5D87A59 /* Pods_PDFMasterShareExtension.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -80,12 +110,25 @@
 				4A1000010000000000000003 /* Vision.framework in Frameworks */,
 				4A1000010000000000000005 /* VisionKit.framework in Frameworks */,
 				4A1000010000000000000007 /* PencilKit.framework in Frameworks */,
+				288959FC05E277DC80677D49 /* Pods_PDF_Converter.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		329839686D3313C075B90056 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				3800329BFFA3557C06FEE958 /* Pods-PDF Converter.debug.xcconfig */,
+				60EBD518155E042C2A428D11 /* Pods-PDF Converter.release.xcconfig */,
+				09CF1225391C76E296B65AE8 /* Pods-PDFMasterShareExtension.debug.xcconfig */,
+				8B7E520A4ED4724DF4426029 /* Pods-PDFMasterShareExtension.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
 		4A1000010000000000000012 = {
 			isa = PBXGroup;
 			children = (
@@ -95,6 +138,7 @@
 				3D56A9383002E42500AB2B1D /* PDFMasterShareExtension */,
 				4A1000010000000000000013 /* Frameworks */,
 				4A1000010000000000000014 /* Products */,
+				329839686D3313C075B90056 /* Pods */,
 			);
 			sourceTree = "<group>";
 		};
@@ -105,6 +149,8 @@
 				4A1000010000000000000004 /* Vision.framework */,
 				4A1000010000000000000006 /* VisionKit.framework */,
 				4A1000010000000000000008 /* PencilKit.framework */,
+				E295B5FB35DE3545D6126126 /* Pods_PDF_Converter.framework */,
+				739F7C8453480362D5848F46 /* Pods_PDFMasterShareExtension.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -125,9 +171,11 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3D56A9433002E42500AB2B1D /* Build configuration list for PBXNativeTarget "PDFMasterShareExtension" */;
 			buildPhases = (
+				9754F73B1D50675E594ADD5D /* [CP] Check Pods Manifest.lock */,
 				3D56A9333002E42500AB2B1D /* Sources */,
 				3D56A9343002E42500AB2B1D /* Frameworks */,
 				3D56A9353002E42500AB2B1D /* Resources */,
+				DDA5888E6EDC37DB84F37BCC /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -137,8 +185,6 @@
 				3D56A9383002E42500AB2B1D /* PDFMasterShareExtension */,
 			);
 			name = PDFMasterShareExtension;
-			packageProductDependencies = (
-			);
 			productName = PDFMasterShareExtension;
 			productReference = 3D56A9373002E42500AB2B1D /* PDFMasterShareExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
@@ -147,10 +193,12 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 4A1000010000000000000016 /* Build configuration list for PBXNativeTarget "PDF Converter" */;
 			buildPhases = (
+				D30ABDD26B9E038587C30F58 /* [CP] Check Pods Manifest.lock */,
 				4A1000010000000000000017 /* Sources */,
 				4A1000010000000000000011 /* Frameworks */,
 				4A1000010000000000000018 /* Resources */,
 				3D56A9463002E42500AB2B1D /* Embed Foundation Extensions */,
+				422B4ACF7D7ABF4A0CD5A793 /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
@@ -161,8 +209,6 @@
 				4A1000010000000000000010 /* PDFMaster */,
 			);
 			name = "PDF Converter";
-			packageProductDependencies = (
-			);
 			productName = PDFMaster;
 			productReference = 4A1000010000000000000009 /* PDF Converter.app */;
 			productType = "com.apple.product-type.application";
@@ -222,6 +268,87 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		422B4ACF7D7ABF4A0CD5A793 /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PDF Converter/Pods-PDF Converter-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PDF Converter/Pods-PDF Converter-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PDF Converter/Pods-PDF Converter-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+		9754F73B1D50675E594ADD5D /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PDFMasterShareExtension-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		D30ABDD26B9E038587C30F58 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-PDF Converter-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		DDA5888E6EDC37DB84F37BCC /* [CP] Copy Pods Resources */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PDFMasterShareExtension/Pods-PDFMasterShareExtension-resources-${CONFIGURATION}-input-files.xcfilelist",
+			);
+			name = "[CP] Copy Pods Resources";
+			outputFileListPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-PDFMasterShareExtension/Pods-PDFMasterShareExtension-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-PDFMasterShareExtension/Pods-PDFMasterShareExtension-resources.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		3D56A9333002E42500AB2B1D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -250,6 +377,7 @@
 /* Begin XCBuildConfiguration section */
 		3D56A9443002E42500AB2B1D /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 09CF1225391C76E296B65AE8 /* Pods-PDFMasterShareExtension.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
@@ -289,6 +417,7 @@
 		};
 		3D56A9453002E42500AB2B1D /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 8B7E520A4ED4724DF4426029 /* Pods-PDFMasterShareExtension.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
@@ -355,7 +484,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -411,7 +540,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -431,6 +560,7 @@
 		};
 		4A1000010000000000000023 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3800329BFFA3557C06FEE958 /* Pods-PDF Converter.debug.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "PDF Converter.entitlements";
 				CODE_SIGN_STYLE = Automatic;
@@ -463,6 +593,7 @@
 		};
 		4A1000010000000000000024 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 60EBD518155E042C2A428D11 /* Pods-PDF Converter.release.xcconfig */;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "PDF Converter.entitlements";
 				CODE_SIGN_STYLE = Automatic;

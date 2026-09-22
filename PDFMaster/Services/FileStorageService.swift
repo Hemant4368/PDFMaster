@@ -9,9 +9,14 @@ actor FileStorageService {
     let thumbnailsDirectory: URL
 
     init() {
-        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-        documentsDirectory = base.appendingPathComponent("PDFMaster/Documents", isDirectory: true)
-        thumbnailsDirectory = base.appendingPathComponent("PDFMaster/Thumbnails", isDirectory: true)
+        if let iCloudURL = FileManager.default.url(forUbiquityContainerIdentifier: nil) {
+            documentsDirectory = iCloudURL.appendingPathComponent("Documents", isDirectory: true)
+            thumbnailsDirectory = iCloudURL.appendingPathComponent("Thumbnails", isDirectory: true)
+        } else {
+            let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+            documentsDirectory = base.appendingPathComponent("PDFMaster/Documents", isDirectory: true)
+            thumbnailsDirectory = base.appendingPathComponent("PDFMaster/Thumbnails", isDirectory: true)
+        }
         try? FileManager.default.createDirectory(at: documentsDirectory, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: thumbnailsDirectory, withIntermediateDirectories: true)
     }
@@ -115,6 +120,9 @@ actor FileStorageService {
 
 extension FileStorageService {
     nonisolated static func fileURL(for fileName: String) -> URL {
+        if let iCloudURL = FileManager.default.url(forUbiquityContainerIdentifier: nil) {
+            return iCloudURL.appendingPathComponent("Documents", isDirectory: true).appendingPathComponent(fileName)
+        }
         let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
         return base
             .appendingPathComponent("PDFMaster/Documents", isDirectory: true)

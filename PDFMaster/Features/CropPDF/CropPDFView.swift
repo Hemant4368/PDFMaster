@@ -99,7 +99,7 @@ struct CropPDFView: View {
             try tempDoc?.dataRepresentation()?.write(to: tempURL)
             defer { try? FileManager.default.removeItem(at: tempURL) }
             let margins = (top: CGFloat(marginTop), bottom: CGFloat(marginBottom), left: CGFloat(marginLeft), right: CGFloat(marginRight))
-            let data = try await PDFProcessingService.shared.cropPages(url: tempURL, margins: margins)
+            let data = try await PDFProcessingService.shared.cropPages(url: tempURL, margins: margins, applyToAll: applyToAll, pageIndex: applyToAll ? 0 : pageIndex)
             previewDocument = PDFDocument(data: data)
         } catch {
             previewDocument = PDFDocument(url: url)
@@ -120,7 +120,7 @@ struct CropPDFView: View {
             defer { isWorking = false }
             do {
                 let margins = (top: CGFloat(marginTop), bottom: CGFloat(marginBottom), left: CGFloat(marginLeft), right: CGFloat(marginRight))
-                let data = try await PDFProcessingService.shared.cropPages(url: sourceURL, margins: margins)
+                let data = try await PDFProcessingService.shared.cropPages(url: sourceURL, margins: margins, applyToAll: applyToAll, pageIndex: pageIndex)
                 savedDocument = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
             } catch { errorMessage = error.localizedDescription }
         }

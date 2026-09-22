@@ -42,9 +42,9 @@ enum PDFTool: String, CaseIterable, Identifiable {
 
     // CONVERT TO PDF
     case imageToPDF     = "Image to PDF"
-    case wordToPDF      = "Word to PDF"
-    case pptToPDF       = "PowerPoint to PDF"
-    case excelToPDF     = "Excel to PDF"
+    case wordToPDF      = "Word to PDF (Guide)"
+    case pptToPDF       = "PowerPoint to PDF (Guide)"
+    case excelToPDF     = "Excel to PDF (Guide)"
     case htmlToPDF      = "HTML to PDF"
     case txtToPDF       = "Text to PDF"
     case rtfToPDF       = "RTF to PDF"
@@ -140,6 +140,17 @@ enum PDFTool: String, CaseIterable, Identifiable {
         // Intelligence
 
         case .pdfToMarkdown:  "chevron.left.forwardslash.chevron.right"
+        }
+    }
+
+    var isPremium: Bool {
+        switch self {
+        case .scanner, .merge, .ocr, .watermark, .pdfToMarkdown, .editPDF, .redactPDF,
+             .imageToPDF, .wordToPDF, .pptToPDF, .excelToPDF, .htmlToPDF, .txtToPDF, .rtfToPDF,
+             .pdfToImage, .pdfToWord, .pdfToPPT, .pdfToExcel, .pdfToPDFA:
+            return true
+        default:
+            return false
         }
     }
 }

@@ -62,22 +62,3 @@ struct ExcelToPDFView: View {
         .foregroundStyle(.secondary)
     }
 }
-
-private struct OfficePreviewSheet: View {
-    let url: URL
-    let dismiss: () -> Void
-
-    var body: some View {
-        NavigationStack {
-            QLPreviewControllerView(url: url)
-                .ignoresSafeArea()
-                .navigationTitle(url.lastPathComponent)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button("Done") { dismiss() }
-                    }
-                }
-        }
-    }
-}

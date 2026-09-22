@@ -4,24 +4,43 @@ import SwiftUI
 
 struct HomeView: View {
     @Binding var showScanner: Bool
-    @Environment(\.modelContext) private var modelContext
-    @Query(sort: \DocumentRecord.updatedAt, order: .reverse) private var documents: [DocumentRecord]
+    @Environment(\.modelContext) var modelContext
+    @EnvironmentObject private var shareInbox: ShareInbox
+    @Query(sort: \DocumentRecord.updatedAt, order: .reverse) var documents: [DocumentRecord]
     @StateObject private var viewModel = HomeViewModel()
     @State private var showImporter = false
     @State private var selectedTool: PDFTool?
     @State private var renamingDocument: DocumentRecord?
     @State private var renameTitle = ""
-    @State private var isEditingFiles = false
-    @State private var selectedDocumentIDs = Set<UUID>()
+    @State var isEditingFiles = false
+    @State var selectedDocumentIDs = Set<UUID>()
     @State private var sortByName = false
+    @State private var selectedFolder: String?
+    @State private var showMoveToFolder = false
+    @State private var newFolderName = ""
+    @State private var showNewFolderAlert = false
 
     var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     header
-                    PrimaryButton(title: "Import", systemImage: "square.and.arrow.down") {
-                        showImporter = true
+                    HStack(spacing: 12) {
+                        PrimaryButton(title: "Import", systemImage: "square.and.arrow.down") {
+                            showImporter = true
+                        }
+                        Button {
+                            pasteFromClipboard()
+                        } label: {
+                            Label("Paste", systemImage: "doc.on.clipboard")
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.primary)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 54)
+                                .background(AppTheme.primary.opacity(0.1))
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
                     }
+                    quickTools
                     recentFiles
                 }
                 .padding(20)
@@ -86,8 +105,32 @@ struct HomeView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "")
             }
+            .confirmationDialog("Move to Folder", isPresented: $showMoveToFolder, titleVisibility: .visible) {
+                Button("New Folder...") {
+                    showNewFolderAlert = true
+                }
+                if selectedFolder != nil {
+                    Button("Remove from Folder") { moveSelected(to: nil) }
+                }
+                ForEach(folders, id: \.self) { folder in
+                    if folder != selectedFolder {
+                        Button(folder) { moveSelected(to: folder) }
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .alert("New Folder", isPresented: $showNewFolderAlert) {
+                TextField("Folder Name", text: $newFolderName)
+                Button("Cancel", role: .cancel) { newFolderName = "" }
+                Button("Create") {
+                    let name = newFolderName.trimmingCharacters(in: .whitespaces)
+                    if !name.isEmpty { moveSelected(to: name) }
+                    newFolderName = ""
+                }
+            }
             .onAppear { viewModel.loadThumbnails(for: documents) }
             .onChange(of: documents) { _, newValue in viewModel.loadThumbnails(for: newValue) }
+            .searchable(text: $viewModel.query, prompt: "Search files")
     }
 
     private var header: some View {
@@ -121,14 +164,62 @@ struct HomeView: View {
         }
     }
 
+    private var quickTools: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Quick Tools")
+                .font(.headline)
+                .foregroundStyle(AppTheme.primary)
+            HStack(spacing: 12) {
+                quickToolButton(.imageToPDF, icon: "photo")
+                quickToolButton(.merge, icon: "doc.on.doc")
+                quickToolButton(.editPDF, icon: "pencil.and.outline")
+                quickToolButton(.signature, icon: "signature")
+            }
+        }
+    }
+
+    private func quickToolButton(_ tool: PDFTool, icon: String) -> some View {
+        Button {
+            selectedTool = tool
+        } label: {
+            VStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundStyle(AppTheme.primary)
+                    .frame(height: 32)
+                Text(tool.rawValue)
+                    .font(.system(size: 10, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(Color(.secondarySystemGroupedBackground))
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .shadow(color: .black.opacity(0.04), radius: 4, y: 2)
+        }
+        .buttonStyle(.plain)
+    }
+
     private var recentFiles: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let base = viewModel.filtered(documents)
+            let base = viewModel.filtered(documents).filter { $0.folder == selectedFolder }
             let filtered = sortByName
                 ? base.sorted { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
                 : base
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack {
+                    folderChip("All Files", isSelected: selectedFolder == nil) { selectedFolder = nil }
+                    ForEach(folders, id: \.self) { folder in
+                        folderChip(folder, isSelected: selectedFolder == folder) { selectedFolder = folder }
+                    }
+                }
+                .padding(.horizontal, 2)
+            }
+
             HStack {
-                Text("All Files")
+                Text(selectedFolder ?? "All Files")
                     .font(.headline)
                     .foregroundStyle(AppTheme.primary)
                 Spacer()
@@ -159,7 +250,7 @@ struct HomeView: View {
                     .premiumCard()
             } else {
                 VStack(spacing: 0) {
-                    ForEach(filtered.prefix(8)) { document in
+                    ForEach(filtered) { document in
                         DocumentRow(
                             document: document,
                             thumbnail: viewModel.thumbnails[document.id],
@@ -184,7 +275,7 @@ struct HomeView: View {
                                 Button("Delete", role: .destructive) { viewModel.delete(document, modelContext: modelContext) }
                             }
                         }
-                        if document.id != filtered.prefix(8).last?.id { Divider() }
+                        if document.id != filtered.last?.id { Divider() }
                     }
                 }
                 .premiumCard(padding: 12)
@@ -193,15 +284,34 @@ struct HomeView: View {
     }
 
     private var selectionActionBar: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(selectedDocumentIDs.count) selected")
                     .font(.headline)
-                Text("Choose files to share or delete")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
             Spacer()
+
+            if selectedDocumentIDs.count >= 2 {
+                Button {
+                    mergeSelectedDocuments()
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                        .font(.system(size: 18, weight: .bold))
+                        .frame(width: 44, height: 44)
+                }
+                .foregroundStyle(AppTheme.primary)
+            }
+
+            Button {
+                showMoveToFolder = true
+            } label: {
+                Image(systemName: "folder")
+                    .font(.system(size: 18, weight: .bold))
+                    .frame(width: 44, height: 44)
+            }
+            .disabled(selectedDocumentIDs.isEmpty)
+            .foregroundStyle(selectedDocumentIDs.isEmpty ? .secondary : AppTheme.primary)
+
             Button {
                 shareSelectedDocuments()
             } label: {
@@ -256,7 +366,7 @@ struct HomeView: View {
         }
     }
 
-    private func selectedDocuments() -> [DocumentRecord] {
+    func selectedDocuments() -> [DocumentRecord] {
         documents.filter { selectedDocumentIDs.contains($0.id) }
     }
 
@@ -276,6 +386,44 @@ struct HomeView: View {
         }
     }
 
+    private func mergeSelectedDocuments() {
+        let selected = selectedDocuments()
+        guard selected.count >= 2 else { return }
+        let urls = selected.map { FileStorageService.fileURL(for: $0.fileName) }
+        shareInbox.set(tool: .merge, urls: urls)
+        withAnimation {
+            selectedDocumentIDs.removeAll()
+            isEditingFiles = false
+        }
+    }
+
+    private func pasteFromClipboard() {
+        if UIPasteboard.general.hasStrings, let text = UIPasteboard.general.string {
+            Task {
+                viewModel.isImporting = true
+                defer { viewModel.isImporting = false }
+                do {
+                    let data = try TextPDFRenderer.render(text: text, fontFamily: .systemDefault, fontSize: 14, margin: .small)
+                    _ = try await SaveDocumentHelper.savePDF(data: data, title: "Pasted Text", modelContext: modelContext)
+                } catch {
+                    viewModel.errorMessage = error.localizedDescription
+                }
+            }
+        } else if UIPasteboard.general.hasImages, let image = UIPasteboard.general.image {
+            Task {
+                viewModel.isImporting = true
+                defer { viewModel.isImporting = false }
+                do {
+                    let data = try await PDFProcessingService.shared.makePDF(from: [image], quality: .balanced, orientation: .portrait, pageSize: .a4, margin: .small)
+                    _ = try await SaveDocumentHelper.savePDF(data: data, title: "Pasted Image", modelContext: modelContext)
+                } catch {
+                    viewModel.errorMessage = error.localizedDescription
+                }
+            }
+        } else {
+            viewModel.errorMessage = "Clipboard is empty or contains unsupported content."
+        }
+    }
 }
 
 #Preview {

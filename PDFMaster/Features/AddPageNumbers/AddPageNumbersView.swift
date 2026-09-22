@@ -83,7 +83,7 @@ struct AddPageNumbersView: View {
             try tempDoc?.dataRepresentation()?.write(to: tempURL)
             defer { try? FileManager.default.removeItem(at: tempURL) }
             let data = try await PDFProcessingService.shared.addPageNumbers(
-                url: tempURL, startingAt: startingNumber, fontSize: CGFloat(fontSize), position: position
+                url: tempURL, startingAt: startingNumber, fontSize: CGFloat(fontSize), position: position, format: format
             )
             previewDocument = PDFDocument(data: data)
         } catch {
@@ -108,7 +108,8 @@ struct AddPageNumbersView: View {
                     url: sourceURL,
                     startingAt: startingNumber,
                     fontSize: CGFloat(fontSize),
-                    position: position
+                    position: position,
+                    format: format
                 )
                 savedDocument = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
             } catch { errorMessage = error.localizedDescription }

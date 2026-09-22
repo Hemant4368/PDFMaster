@@ -63,10 +63,14 @@ struct PDFFormsView: View {
     private var formActionBar: some View {
         VStack(spacing: 0) {
             Divider()
-            HStack(spacing: 16) {
-                TextField("Output name", text: $title)
-                    .textFieldStyle(.roundedBorder)
-                PrimaryButton(title: "Save", systemImage: "tray.and.arrow.down.fill") { saveForm() }
+            VStack(spacing: 12) {
+                Toggle("Flatten fields on export", isOn: $flattenOnExport)
+                    .font(.subheadline)
+                HStack(spacing: 16) {
+                    TextField("Output name", text: $title)
+                        .textFieldStyle(.roundedBorder)
+                    PrimaryButton(title: "Save", systemImage: "tray.and.arrow.down.fill") { saveForm() }
+                }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
@@ -80,6 +84,15 @@ struct PDFFormsView: View {
             isWorking = true
             defer { isWorking = false }
             do {
+                if flattenOnExport {
+                    for i in 0..<pdfDocument.pageCount {
+                        if let page = pdfDocument.page(at: i) {
+                            for annotation in page.annotations where annotation.type == "Widget" {
+                                annotation.isReadOnly = true
+                            }
+                        }
+                    }
+                }
                 guard let data = pdfDocument.dataRepresentation() else { throw PDFProcessingError.writeFailed }
                 savedDocument = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
             } catch { errorMessage = error.localizedDescription }

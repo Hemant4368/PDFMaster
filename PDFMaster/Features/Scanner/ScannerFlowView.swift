@@ -96,7 +96,7 @@ struct ScannerFlowView: View {
             }
             .padding(.horizontal, 20)
             PrimaryButton(title: "Save in files", systemImage: "tray.and.arrow.down.fill") {
-                viewModel.save(modelContext: modelContext)
+                viewModel.save(modelContext: modelContext, colorMode: colorMode, quality: quality)
             }
             .disabled(!viewModel.canSave)
             .padding(.horizontal, 20)

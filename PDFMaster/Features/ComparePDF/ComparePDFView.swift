@@ -10,6 +10,7 @@ struct ComparePDFView: View {
     @AppStorage("compare.continuousScroll") private var continuousScroll = false
     @AppStorage("compare.showPageNumbers") private var showPageNumbers = true
     @AppStorage("compare.splitVertically") private var splitVertically = false
+    @StateObject private var syncCoordinator = SyncScrollCoordinator()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,6 +30,9 @@ struct ComparePDFView: View {
         }
         .sheet(isPresented: $showRightPicker) {
             PDFSourcePickerSheet { rightURL = $0.first }
+        }
+        .onChange(of: syncScroll) { _, newValue in
+            syncCoordinator.isSyncing = newValue
         }
     }
 
@@ -90,7 +94,7 @@ struct ComparePDFView: View {
 
     @ViewBuilder private func pdfPane(url: URL?, side: String) -> some View {
         if let url {
-            PDFKitView(url: url, allowsDocumentInteraction: true)
+            SyncablePDFKitView(url: url, side: side, coordinator: syncCoordinator)
                 .frame(maxWidth: .infinity)
         } else {
             VStack(spacing: 8) {

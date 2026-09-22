@@ -16,6 +16,7 @@ struct SignatureToolView: View {
     @State private var errorMessage: String?
     @State private var previewDocument: PDFDocument?
     @State private var isPreparingPreview = false
+    @State private var selectedSignature: SignatureRecord?
     @AppStorage("signature.inkColor") private var inkColor: SignatureInkColor = .black
     @AppStorage("signature.inkWidth") private var inkWidth: Double = 3.0
 
@@ -26,17 +27,50 @@ struct SignatureToolView: View {
         h.combine(signatureRect.size.width)
         h.combine(signatureRect.size.height)
         h.combine(canvas.drawing.bounds.isEmpty ? 0 : 1)
+        h.combine(selectedSignature?.id)
         return h.finalize()
     }
 
     var body: some View {
         Form {
             Section("Create Signature") {
-                PencilCanvasView(canvasView: canvasUpdatingCanvas)
-                    .frame(height: 180)
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                Button("Save Signature") { saveSignature() }
+                if let selected = selectedSignature, let image = UIImage(data: selected.imageData) {
+                    VStack {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(height: 140)
+                            .padding()
+                        Button("Clear Selection (Draw New)") {
+                            selectedSignature = nil
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity)
+                } else {
+                    PencilCanvasView(canvasView: canvasUpdatingCanvas)
+                        .frame(height: 180)
+                        .background(Color(.secondarySystemBackground))
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(alignment: .topTrailing) {
+                            HStack(spacing: 16) {
+                                Button { canvas.undoManager?.undo() } label: {
+                                    Image(systemName: "arrow.uturn.backward.circle.fill")
+                                        .font(.title3)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                                Button { canvas.undoManager?.redo() } label: {
+                                    Image(systemName: "arrow.uturn.forward.circle.fill")
+                                        .font(.title3)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(12)
+                        }
+                    Button("Save Signature") { saveSignature() }
+                }
             }
             Section("Signature Style") {
                 Picker("Ink Color", selection: $inkColor) {
@@ -67,7 +101,7 @@ struct SignatureToolView: View {
                     Slider(value: heightBinding, in: 40...180)
                 }
                 PrimaryButton(title: "Add Signature", systemImage: "signature") { applySignature() }
-                    .disabled(sourceURL == nil || canvas.drawing.bounds.isEmpty)
+                    .disabled(sourceURL == nil || (selectedSignature == nil && canvas.drawing.bounds.isEmpty))
             }
             if let sourceURL {
                 Section("Preview") {
@@ -77,11 +111,26 @@ struct SignatureToolView: View {
             if !signatures.isEmpty {
                 Section("Saved Signatures") {
                     ForEach(signatures) { signature in
-                        HStack {
-                            if let image = UIImage(data: signature.imageData) {
-                                Image(uiImage: image).resizable().scaledToFit().frame(height: 44)
+                        Button {
+                            selectedSignature = signature
+                        } label: {
+                            HStack {
+                                if let image = UIImage(data: signature.imageData) {
+                                    Image(uiImage: image).resizable().scaledToFit().frame(height: 44)
+                                }
+                                Text(signature.name)
+                                Spacer()
+                                if selectedSignature?.id == signature.id {
+                                    Image(systemName: "checkmark").foregroundStyle(AppTheme.primary)
+                                }
                             }
-                            Text(signature.name)
+                        }
+                        .foregroundStyle(.primary)
+                    }
+                    .onDelete { indexes in
+                        for i in indexes {
+                            if selectedSignature?.id == signatures[i].id { selectedSignature = nil }
+                            modelContext.delete(signatures[i])
                         }
                     }
                 }
@@ -123,6 +172,7 @@ struct SignatureToolView: View {
     }
 
     private func signatureImage() -> UIImage? {
+        if let selected = selectedSignature { return UIImage(data: selected.imageData) }
         let bounds = canvas.drawing.bounds.insetBy(dx: -20, dy: -20)
         guard !bounds.isEmpty else { return nil }
         return canvas.drawing.image(from: bounds, scale: UIScreen.main.scale)

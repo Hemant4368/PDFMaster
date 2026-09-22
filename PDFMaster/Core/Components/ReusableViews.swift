@@ -24,12 +24,20 @@ struct ToolCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: tool.icon)
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(tool.accent)
-                .frame(width: 44, height: 44)
-                .background(tool.accent.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            HStack(alignment: .top) {
+                Image(systemName: tool.icon)
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(tool.accent)
+                    .frame(width: 44, height: 44)
+                    .background(tool.accent.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Spacer()
+                if tool.isPremium {
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(AppTheme.primary)
+                }
+            }
             Text(tool.rawValue)
                 .font(.system(.subheadline, design: .rounded, weight: .semibold))
                 .foregroundStyle(.primary)
@@ -53,19 +61,23 @@ struct DocumentRow: View {
     let duplicate: () -> Void
     let delete: () -> Void
 
+    @State private var showStats = false
+
     var body: some View {
-        Button(action: isSelectionMode ? toggleSelection : action) {
-            HStack(spacing: 14) {
+        Button {
+            if isSelectionMode { toggleSelection() } else { action() }
+        } label: {
+            HStack(spacing: 16) {
                 if isSelectionMode {
                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(isSelected ? AppTheme.primary : .secondary)
-                        .transition(.scale.combined(with: .opacity))
+                        .font(.title2)
+                        .foregroundStyle(isSelected ? AppTheme.primary : .secondary.opacity(0.5))
+                        .animation(.spring(response: 0.25, dampingFraction: 0.86), value: isSelected)
                 }
 
                 Group {
-                    if let thumbnail {
-                        Image(uiImage: thumbnail)
+                    if let thumb = thumbnail {
+                        Image(uiImage: thumb)
                             .resizable()
                             .scaledToFill()
                     } else {
@@ -96,6 +108,9 @@ struct DocumentRow: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
                     Menu {
+                        Button { showStats = true } label: {
+                            Label("Get Info", systemImage: "info.circle")
+                        }
                         Button(action: rename) {
                             Label("Rename", systemImage: "pencil")
                         }
@@ -120,6 +135,9 @@ struct DocumentRow: View {
         }
         .buttonStyle(.plain)
         .padding(.vertical, 8)
+        .sheet(isPresented: $showStats) {
+            DocumentStatsSheet(document: document)
+        }
     }
 }
 
@@ -217,5 +235,61 @@ struct LoadingOverlay: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Office Preview
+struct OfficePreviewSheet: View {
+    let url: URL
+    let dismiss: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            QLPreviewControllerView(url: url)
+                .ignoresSafeArea()
+                .navigationTitle(url.lastPathComponent)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Done") { dismiss() }
+                    }
+                }
+        }
+    }
+}
+
+// MARK: - Document Stats Sheet
+struct DocumentStatsSheet: View {
+    let document: DocumentRecord
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Basic Info") {
+                    LabeledContent("Name", value: document.title)
+                    LabeledContent("File Name", value: document.fileName)
+                    LabeledContent("Size", value: document.fileSize.formattedFileSize)
+                    LabeledContent("Pages", value: "\(document.pageCount)")
+                }
+                Section("Dates") {
+                    LabeledContent("Created", value: document.createdAt.formatted(date: .abbreviated, time: .shortened))
+                    LabeledContent("Modified", value: document.updatedAt.formatted(date: .abbreviated, time: .shortened))
+                }
+                Section("Location") {
+                    Text(FileStorageService.fileURL(for: document.fileName).path)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("Document Info")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

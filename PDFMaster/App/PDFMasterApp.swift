@@ -3,7 +3,6 @@ import SwiftUI
 
 @main
 struct PDFMasterApp: App {
-    @StateObject private var subscriptionManager = SubscriptionManager.shared
     @StateObject private var appLockManager = AppLockManager()
     @StateObject private var shareInbox = ShareInbox.shared
     @AppStorage("settings.appLockEnabled") private var appLockEnabled = false
@@ -12,12 +11,11 @@ struct PDFMasterApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(subscriptionManager)
                 .environmentObject(appLockManager)
                 .environmentObject(shareInbox)
                 .task {
                     try? await FileStorageService.shared.initialize()
-                    await subscriptionManager.loadProducts()
+                    AdMobManager.shared.requestATTAndInitialize()
                     await appLockManager.authenticateIfNeeded(enabled: appLockEnabled)
                 }
                 .onOpenURL { url in handleIncomingURL(url) }
@@ -26,7 +24,10 @@ struct PDFMasterApp: App {
         .onChange(of: scenePhase) { _, phase in
             // Fallback: if extensionContext.open() didn't fire onOpenURL,
             // pick up the pending share when the app becomes active.
-            if phase == .active { checkPendingShare() }
+            if phase == .active { 
+                checkPendingShare()
+                AppOpenAdManager.shared.showAdIfAvailable()
+            }
         }
     }
 

@@ -6,17 +6,31 @@ final class ShareInbox: ObservableObject {
 
     @Published var pendingTool: PDFTool? = nil
     @Published var pendingURL: URL? = nil
+    @Published var pendingURLs: [URL]? = nil
 
     func set(tool: PDFTool, url: URL) {
         pendingTool = tool
         pendingURL = url
+        pendingURLs = nil
+    }
+
+    func set(tool: PDFTool, urls: [URL]) {
+        pendingTool = tool
+        pendingURLs = urls
+        pendingURL = urls.first
     }
 
     // Consume if this view's tool matches the pending tool
     func consumeURL(for tool: PDFTool) -> URL? {
         guard pendingTool == tool, let url = pendingURL else { return nil }
-        pendingTool = nil; pendingURL = nil
+        pendingTool = nil; pendingURL = nil; pendingURLs = nil
         return url
+    }
+
+    func consumeURLs(for tool: PDFTool) -> [URL]? {
+        guard pendingTool == tool, let urls = pendingURLs else { return nil }
+        pendingTool = nil; pendingURL = nil; pendingURLs = nil
+        return urls
     }
 }
 

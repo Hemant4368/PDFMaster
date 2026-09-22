@@ -4,6 +4,7 @@ struct RootView: View {
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @EnvironmentObject private var appLockManager: AppLockManager
     @State private var showSplash = true
+    @AppStorage("settings.appearance") private var appearanceMode = 0 // 0: System, 1: Light, 2: Dark
 
     var body: some View {
         ZStack {
@@ -18,6 +19,7 @@ struct RootView: View {
                 LockedView()
             }
         }
+        .preferredColorScheme(appearanceMode == 1 ? .light : (appearanceMode == 2 ? .dark : nil))
         .animation(.spring(response: 0.55, dampingFraction: 0.86), value: showSplash)
         .task {
             try? await Task.sleep(for: .seconds(1.4))

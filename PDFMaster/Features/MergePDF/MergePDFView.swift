@@ -58,7 +58,13 @@ struct MergePDFView: View {
             }
         }
         .navigationTitle("Merge PDFs")
-        .task { if let url = shareInbox.consumeURL(for: .merge) { urls = [url] } }
+        .task {
+            if let fetchedURLs = shareInbox.consumeURLs(for: .merge) {
+                urls = fetchedURLs
+            } else if let url = shareInbox.consumeURL(for: .merge) {
+                urls = [url]
+            }
+        }
         .toolbar { EditButton() }
         .sheet(isPresented: $showPicker) {
             PDFSourcePickerSheet(allowsMultipleSelection: true) { picked in urls = picked }
@@ -77,7 +83,10 @@ struct MergePDFView: View {
             do {
                 let sorted = sortAlpha ? urls.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending } : urls
                 let data = try await PDFProcessingService.shared.merge(sorted)
-                savedDocument = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
+                let doc = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
+                InterstitialAdManager.shared.showAd {
+                    savedDocument = doc
+                }
             } catch { errorMessage = error.localizedDescription }
         }
     }

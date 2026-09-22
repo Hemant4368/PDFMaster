@@ -37,7 +37,7 @@ struct OCRLanguage: Identifiable, Hashable {
         OCRLanguage(name: "Thai",                     code: "th-TH"),
         OCRLanguage(name: "Turkish",                  code: "tr-TR"),
         OCRLanguage(name: "Ukrainian",                code: "uk-UA"),
-        OCRLanguage(name: "Vietnamese",               code: "vi-VT"),
+        OCRLanguage(name: "Vietnamese",               code: "vi-VN"),
     ]
 
     static var english: OCRLanguage { all.first { $0.code == "en-US" }! }

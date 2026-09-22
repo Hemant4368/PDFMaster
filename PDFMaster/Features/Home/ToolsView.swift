@@ -4,6 +4,8 @@ struct ToolsView: View {
     @Binding var showScanner: Bool
     @State private var selectedTool: PDFTool?
     @State private var selectedCategory: ToolCategory = .all
+    @State private var showAdPrompt = false
+    @State private var toolToUnlock: PDFTool?
 
     private var filteredTools: [PDFTool] {
         selectedCategory == .all
@@ -18,7 +20,14 @@ struct ToolsView: View {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 16) {
                     ForEach(filteredTools) { tool in
                         Button {
-                            if tool == .scanner { showScanner = true } else { selectedTool = tool }
+                            if tool.isPremium {
+                                toolToUnlock = tool
+                                showAdPrompt = true
+                            } else if tool == .scanner {
+                                showScanner = true
+                            } else {
+                                selectedTool = tool
+                            }
                         } label: {
                             ToolCard(tool: tool)
                         }
@@ -31,6 +40,16 @@ struct ToolsView: View {
         }
         .background(Color(.systemGroupedBackground).ignoresSafeArea())
         .navigationDestination(item: $selectedTool) { ToolRouterView(tool: $0) }
+        .alert("Premium Tool", isPresented: $showAdPrompt, presenting: toolToUnlock) { tool in
+            Button("Watch Ad", role: .none) {
+                RewardedAdManager.shared.showAd {
+                    selectedTool = tool
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { tool in
+            Text("Watch a short video ad to unlock \(tool.rawValue) for this session.")
+        }
     }
 
     private var categoryBar: some View {

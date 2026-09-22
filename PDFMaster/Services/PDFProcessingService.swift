@@ -360,7 +360,7 @@ actor PDFProcessingService {
         return data
     }
 
-    func addPageNumbers(url: URL, startingAt: Int, fontSize: CGFloat, position: PageNumberPosition) throws -> Data {
+    func addPageNumbers(url: URL, startingAt: Int, fontSize: CGFloat, position: PageNumberPosition, format: PageNumberFormat) throws -> Data {
         guard let document = PDFDocument(url: url) else { throw PDFProcessingError.unreadableDocument }
         let output = NSMutableData()
         UIGraphicsBeginPDFContextToData(output, .zero, nil)
@@ -378,7 +378,9 @@ actor PDFProcessingService {
             context.scaleBy(x: 1, y: -1)
             page.draw(with: .mediaBox, to: context)
             context.restoreGState()
-            let text = NSString(string: "\(index + startingAt)")
+            let num = index + startingAt
+            let textStr = formatPageNumber(num, format: format)
+            let text = NSString(string: textStr)
             let textSize = text.size(withAttributes: attributes)
             let origin = pageNumberOrigin(position: position, textSize: textSize, pageBounds: bounds)
             text.draw(at: origin, withAttributes: attributes)
@@ -387,9 +389,33 @@ actor PDFProcessingService {
         return output as Data
     }
 
-    func cropPages(url: URL, margins: (top: CGFloat, bottom: CGFloat, left: CGFloat, right: CGFloat)) throws -> Data {
+    private func formatPageNumber(_ n: Int, format: PageNumberFormat) -> String {
+        switch format {
+        case .arabic: return "\(n)"
+        case .romanLower: return romanNumeral(for: n).lowercased()
+        case .romanUpper: return romanNumeral(for: n).uppercased()
+        }
+    }
+
+    private func romanNumeral(for number: Int) -> String {
+        guard number > 0 else { return "0" }
+        let values = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1]
+        let numerals = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"]
+        var num = number
+        var result = ""
+        for i in 0..<values.count {
+            while num >= values[i] {
+                num -= values[i]
+                result += numerals[i]
+            }
+        }
+        return result
+    }
+
+    func cropPages(url: URL, margins: (top: CGFloat, bottom: CGFloat, left: CGFloat, right: CGFloat), applyToAll: Bool, pageIndex: Int) throws -> Data {
         guard let document = PDFDocument(url: url) else { throw PDFProcessingError.unreadableDocument }
         for index in 0..<document.pageCount {
+            guard applyToAll || index == pageIndex else { continue }
             guard let page = document.page(at: index) else { continue }
             let media = page.bounds(for: .mediaBox)
             let cropRect = CGRect(
@@ -473,8 +499,9 @@ actor PDFProcessingService {
 
     private func drawWatermark(options: WatermarkOptions, in bounds: CGRect) {
         let uiColor = UIColor(options.color).withAlphaComponent(options.opacity)
+        let font = UIFont(name: options.fontName, size: options.fontSize) ?? UIFont.boldSystemFont(ofSize: options.fontSize)
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.boldSystemFont(ofSize: options.fontSize),
+            .font: font,
             .foregroundColor: uiColor
         ]
         let text = NSString(string: options.text)

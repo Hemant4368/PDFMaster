@@ -7,12 +7,36 @@ struct PDFViewerView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var url: URL?
     @State private var pdfDocument: PDFDocument?
-    @State private var currentPageIndex = 0
+    @State var currentPageIndex = 0
     @State private var reloadToken = UUID()
     @State private var shareURL: URL?
     @State private var thumbnails: [UIImage] = []
     @State private var showThumbnails = false
     @State private var loadError: String?
+    
+    // Search
+    @State private var showSearch = false
+    @State private var searchText = ""
+    @State private var searchResults: [PDFSelection] = []
+    @State private var currentResultIndex = 0
+    @State private var isSearching = false
+
+    // Bookmarks
+    @State private var showBookmarks = false
+
+    var isBookmarked: Bool {
+        document.bookmarks.contains(currentPageIndex)
+    }
+
+    func toggleBookmark() {
+        if isBookmarked {
+            document.bookmarks.removeAll { $0 == currentPageIndex }
+        } else {
+            document.bookmarks.append(currentPageIndex)
+            document.bookmarks.sort()
+        }
+        document.updatedAt = .now
+    }
 
     var body: some View {
         Group {
@@ -61,6 +85,21 @@ struct PDFViewerView: View {
                     Image(systemName: "square.grid.2x2")
                         .fontWeight(showThumbnails ? .bold : .regular)
                 }
+                Button {
+                    withAnimation { showSearch.toggle() }
+                    if !showSearch {
+                        searchText = ""
+                        searchResults = []
+                    }
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                }
+                Button { toggleBookmark() } label: {
+                    Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                }
+                Button { showBookmarks = true } label: {
+                    Image(systemName: "book.pages")
+                }
                 Button { if let url { PrintController.printPDF(url: url) } } label: {
                     Image(systemName: "printer")
                 }
@@ -70,6 +109,9 @@ struct PDFViewerView: View {
             }
         }
         .sheet(item: $shareURL) { ShareSheet(items: [$0]) }
+        .sheet(isPresented: $showBookmarks) {
+            BookmarksListSheet(document: document, currentPageIndex: $currentPageIndex)
+        }
         .preferredColorScheme(.light)
     }
 
@@ -84,10 +126,66 @@ struct PDFViewerView: View {
             EditablePDFKitView(
                 document: pdf,
                 currentPageIndex: $currentPageIndex,
-                reloadToken: reloadToken
+                reloadToken: reloadToken,
+                highlightedSelections: searchResults.isEmpty ? nil : searchResults,
+                currentSelectionIndex: currentResultIndex
             )
+            .overlay(alignment: .topTrailing) {
+                if showSearch {
+                    searchBar
+                        .padding()
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+            }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: showThumbnails)
+        .animation(.easeInOut(duration: 0.2), value: showSearch)
+    }
+
+    private var searchBar: some View {
+        HStack {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search", text: $searchText)
+                .textFieldStyle(.plain)
+                .onSubmit { performSearch() }
+                .onChange(of: searchText) { _, newValue in
+                    if newValue.isEmpty { searchResults = [] }
+                }
+            if !searchResults.isEmpty {
+                Text("\(currentResultIndex + 1) of \(searchResults.count)")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button { previousResult() } label: { Image(systemName: "chevron.up") }
+                Button { nextResult() } label: { Image(systemName: "chevron.down") }
+            }
+            if isSearching { ProgressView().scaleEffect(0.7) }
+        }
+        .padding(8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .frame(width: 280)
+        .shadow(radius: 4, y: 2)
+    }
+
+    private func performSearch() {
+        guard let pdfDocument, !searchText.isEmpty else { return }
+        isSearching = true
+        Task.detached(priority: .userInitiated) { [searchText] in
+            let results = pdfDocument.findString(searchText, withOptions: [.caseInsensitive])
+            await MainActor.run {
+                self.searchResults = results
+                self.currentResultIndex = 0
+                self.isSearching = false
+            }
+        }
+    }
+
+    private func nextResult() {
+        guard !searchResults.isEmpty else { return }
+        currentResultIndex = (currentResultIndex + 1) % searchResults.count
+    }
+
+    private func previousResult() {
+        guard !searchResults.isEmpty else { return }
+        currentResultIndex = (currentResultIndex - 1 + searchResults.count) % searchResults.count
     }
 
     // MARK: - Loading

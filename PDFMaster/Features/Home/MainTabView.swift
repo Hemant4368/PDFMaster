@@ -1,51 +1,53 @@
 import SwiftUI
 
-import SwiftUI
-
 struct MainTabView: View {
     @EnvironmentObject private var shareInbox: ShareInbox
     @State private var selectedTab: Tab = .files
     @State private var showScanner = false
-    
+
     enum Tab {
         case files
         case tools
     }
-    
+
     var body: some View {
-        NavigationStack {
-            ZStack(alignment: .bottom) {
-                
-                // MARK: - Content
-                //            NavigationStack {
-                Group {
-                    switch selectedTab {
-                        
-                    case .files:
-                        HomeView(showScanner: $showScanner)
-                    case .tools:
-                        ToolsView(showScanner: $showScanner)
-                    }
-                    
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.bottom, 60)
-                .navigationTitle("PDF Scanner")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarLeading) {
-                        
-                        NavigationLink(destination: SettingsView()) {
-                            Image(systemName: "gear")
-                            
+        ZStack(alignment: .bottom) {
+            // MARK: - Content
+            TabView(selection: $selectedTab) {
+                NavigationStack {
+                    HomeView(showScanner: $showScanner)
+                        .navigationTitle("PDF Master")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                NavigationLink(destination: SettingsView()) {
+                                    Image(systemName: "gear")
+                                }
+                            }
                         }
-                    }
                 }
-                //            }
-                
-                
-                
-                // MARK: - Custom Tab Bar
+                .tag(Tab.files)
+                .toolbar(.hidden, for: .tabBar)
+
+                NavigationStack {
+                    ToolsView(showScanner: $showScanner)
+                        .navigationTitle("PDF Master")
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar {
+                            ToolbarItemGroup(placement: .topBarLeading) {
+                                NavigationLink(destination: SettingsView()) {
+                                    Image(systemName: "gear")
+                                }
+                            }
+                        }
+                }
+                .tag(Tab.tools)
+                .toolbar(.hidden, for: .tabBar)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.bottom, 60)
+
+            // MARK: - Custom Tab Bar
                 
                 VStack(spacing: 0) {
                     
@@ -153,7 +155,7 @@ struct MainTabView: View {
                         }
                 }
             }
-        }
+        // Removed extra brace here
     }
 }
 

@@ -12,8 +12,10 @@ final class DocumentRecord: Identifiable {
     var pageCount: Int
     var kindRaw: String
     var isFavorite: Bool
+    var folder: String?
+    var bookmarks: [Int] = []
 
-    init(id: UUID = UUID(), title: String, fileName: String, createdAt: Date = .now, updatedAt: Date = .now, fileSize: Int64 = 0, pageCount: Int = 0, kind: DocumentKind = .pdf, isFavorite: Bool = false) {
+    init(id: UUID = UUID(), title: String, fileName: String, createdAt: Date = .now, updatedAt: Date = .now, fileSize: Int64 = 0, pageCount: Int = 0, kind: DocumentKind = .pdf, isFavorite: Bool = false, folder: String? = nil, bookmarks: [Int] = []) {
         self.id = id
         self.title = title
         self.fileName = fileName
@@ -23,6 +25,8 @@ final class DocumentRecord: Identifiable {
         self.pageCount = pageCount
         self.kindRaw = kind.rawValue
         self.isFavorite = isFavorite
+        self.folder = folder
+        self.bookmarks = bookmarks
     }
 
     var kind: DocumentKind {

@@ -8,6 +8,7 @@ struct WatermarkOptions: Equatable {
     var opacity: CGFloat = 0.22
     var rotation: CGFloat = -35
     var fontSize: CGFloat = 54
+    var fontName: String = "Helvetica-Bold"
     var color: Color = AppTheme.primary
     var position: WatermarkPosition = .center
 }

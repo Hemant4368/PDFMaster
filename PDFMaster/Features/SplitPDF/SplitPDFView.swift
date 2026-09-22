@@ -282,8 +282,11 @@ struct SplitPDFView: View {
                 }
                 if mergeIntoOne {
                     let merged = try await PDFProcessingService.shared.merge(parts: parts)
-                    mergedDocument = try await SaveDocumentHelper.savePDF(
+                    let doc = try await SaveDocumentHelper.savePDF(
                         data: merged, title: outputTitle, modelContext: modelContext)
+                    InterstitialAdManager.shared.showAd {
+                        mergedDocument = doc
+                    }
                 } else {
                     let base = sourceURL.deletingPathExtension().lastPathComponent
                     var records: [DocumentRecord] = []
@@ -293,7 +296,9 @@ struct SplitPDFView: View {
                             data: data, title: title, modelContext: modelContext)
                         records.append(record)
                     }
-                    savedParts = records
+                    InterstitialAdManager.shared.showAd {
+                        savedParts = records
+                    }
                 }
             } catch { errorMessage = error.localizedDescription }
         }

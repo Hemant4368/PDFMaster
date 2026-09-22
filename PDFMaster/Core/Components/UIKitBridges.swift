@@ -38,6 +38,8 @@ struct EditablePDFKitView: UIViewRepresentable {
     let document: PDFDocument
     @Binding var currentPageIndex: Int
     let reloadToken: UUID
+    var highlightedSelections: [PDFSelection]? = nil
+    var currentSelectionIndex: Int = 0
 
     func makeUIView(context: Context) -> PDFView {
         let view = PDFView()
@@ -67,6 +69,22 @@ struct EditablePDFKitView: UIViewRepresentable {
            currentIdx != currentPageIndex,
            let targetPage = uiView.document?.page(at: currentPageIndex) {
             uiView.go(to: PDFDestination(page: targetPage, at: .zero))
+        }
+        
+        if let selections = highlightedSelections {
+            uiView.highlightedSelections = selections
+            if selections.indices.contains(currentSelectionIndex) {
+                let current = selections[currentSelectionIndex]
+                if uiView.currentSelection != current {
+                    uiView.currentSelection = current
+                    uiView.go(to: current)
+                }
+            } else {
+                uiView.currentSelection = nil
+            }
+        } else {
+            uiView.highlightedSelections = nil
+            uiView.currentSelection = nil
         }
     }
 

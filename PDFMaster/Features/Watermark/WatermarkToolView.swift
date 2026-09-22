@@ -14,6 +14,7 @@ struct WatermarkToolView: View {
     @AppStorage("watermark.opacity") private var opacity: Double = 0.22
     @AppStorage("watermark.rotation") private var rotation: Double = -35
     @AppStorage("watermark.fontSize") private var fontSize: Double = 54
+    @AppStorage("watermark.fontName") private var fontName: String = "Helvetica-Bold"
     @AppStorage("watermark.colorHex") private var colorHex = "#FF2B2B"
     @AppStorage("watermark.position") private var position: WatermarkPosition = .center
 
@@ -28,7 +29,7 @@ struct WatermarkToolView: View {
     private var previewHash: Int {
         var h = Hasher()
         h.combine(text); h.combine(opacity); h.combine(rotation)
-        h.combine(fontSize); h.combine(colorHex); h.combine(position)
+        h.combine(fontSize); h.combine(fontName); h.combine(colorHex); h.combine(position)
         return h.finalize()
     }
 
@@ -42,6 +43,12 @@ struct WatermarkToolView: View {
                 Slider(value: $opacity, in: 0.05...0.85) { Text("Opacity") }
                 Slider(value: $rotation, in: -60...60) { Text("Rotation") }
                 Slider(value: $fontSize, in: 22...110) { Text("Font Size") }
+                Picker("Font", selection: $fontName) {
+                    Text("Helvetica").tag("Helvetica-Bold")
+                    Text("Courier").tag("Courier-Bold")
+                    Text("Times New Roman").tag("TimesNewRomanPS-BoldMT")
+                    Text("Chalkboard").tag("ChalkboardSE-Bold")
+                }
                 Picker("Position", selection: $position) {
                     ForEach(WatermarkPosition.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -81,7 +88,7 @@ struct WatermarkToolView: View {
             let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).pdf")
             try tempDoc?.dataRepresentation()?.write(to: tempURL)
             defer { try? FileManager.default.removeItem(at: tempURL) }
-            let options = WatermarkOptions(text: text, opacity: opacity, rotation: rotation, fontSize: fontSize, color: watermarkColor, position: position)
+            let options = WatermarkOptions(text: text, opacity: opacity, rotation: rotation, fontSize: fontSize, fontName: fontName, color: watermarkColor, position: position)
             let data = try await PDFProcessingService.shared.watermarked(url: tempURL, options: options)
             previewDocument = PDFDocument(data: data)
         } catch {
@@ -100,7 +107,7 @@ struct WatermarkToolView: View {
         guard let sourceURL else { return }
         Task {
             do {
-                let options = WatermarkOptions(text: text, opacity: opacity, rotation: rotation, fontSize: fontSize, color: watermarkColor, position: position)
+                let options = WatermarkOptions(text: text, opacity: opacity, rotation: rotation, fontSize: fontSize, fontName: fontName, color: watermarkColor, position: position)
                 let data = try await PDFProcessingService.shared.watermarked(url: sourceURL, options: options)
                 savedDocument = try await SaveDocumentHelper.savePDF(data: data, title: title, modelContext: modelContext)
             } catch { errorMessage = error.localizedDescription }
