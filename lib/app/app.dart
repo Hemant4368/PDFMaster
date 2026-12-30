@@ -40,8 +40,13 @@ class _PdflyAppState extends ConsumerState<PdflyApp> {
       },
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybeShowAppOpenAd(waitForLoad: true);
+      unawaited(_initAdsAndShowAppOpen());
     });
+  }
+
+  Future<void> _initAdsAndShowAppOpen() async {
+    await AdService.gatherConsentAndInitialize();
+    _maybeShowAppOpenAd(waitForLoad: true);
   }
 
   void _maybeShowAppOpenAd({required bool waitForLoad}) {

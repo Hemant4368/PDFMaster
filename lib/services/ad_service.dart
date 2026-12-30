@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Live AdMob unit IDs for PDFly.
@@ -25,7 +27,12 @@ class AdService {
 
   static bool _initialized = false;
   static bool _initializing = false;
+  static bool _consentFlowRunning = false;
   static bool _fullScreenAdShowing = false;
+
+  static final ValueNotifier<bool> initializedNotifier = ValueNotifier<bool>(
+    false,
+  );
 
   static RewardAdState _rewarded = const RewardAdState();
   static InterstitialAdState _interstitial = const InterstitialAdState();
@@ -35,15 +42,101 @@ class AdService {
 
   static bool get isInitialized => _initialized;
 
+  /// Requests UMP consent (GDPR/EEA), asks iOS ATT permission, and initializes
+  /// MobileAds. Safe to call after the first frame is mounted.
+  static Future<void> gatherConsentAndInitialize() async {
+    if (kIsWeb || (!Platform.isIOS && !Platform.isAndroid)) return;
+    if (_initialized || _consentFlowRunning) return;
+    _consentFlowRunning = true;
+    try {
+      await _gatherUmpConsent().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {},
+      );
+      await _requestTrackingAuthorizationIfNeeded().timeout(
+        const Duration(seconds: 30),
+        onTimeout: () {},
+      );
+    } catch (error) {
+      debugPrint('Ad consent flow failed: $error');
+    } finally {
+      _consentFlowRunning = false;
+    }
+    await initialize();
+  }
+
+  static Future<void> _gatherUmpConsent() async {
+    final completer = Completer<void>();
+    try {
+      ConsentInformation.instance.requestConsentInfoUpdate(
+        ConsentRequestParameters(),
+        () async {
+          try {
+            final available = await ConsentInformation.instance
+                .isConsentFormAvailable();
+            final status = await ConsentInformation.instance.getConsentStatus();
+            if (available && status == ConsentStatus.required) {
+              await _showConsentForm();
+            }
+          } catch (error) {
+            debugPrint('UMP consent form check failed: $error');
+          } finally {
+            if (!completer.isCompleted) completer.complete();
+          }
+        },
+        (error) {
+          debugPrint('UMP consent info update failed: ${error.message}');
+          if (!completer.isCompleted) completer.complete();
+        },
+      );
+    } catch (error) {
+      debugPrint('UMP consent request failed: $error');
+      if (!completer.isCompleted) completer.complete();
+    }
+    return completer.future;
+  }
+
+  static Future<void> _showConsentForm() {
+    final completer = Completer<void>();
+    ConsentForm.loadConsentForm(
+      (form) {
+        form.show((formError) {
+          if (formError != null) {
+            debugPrint('UMP consent form error: ${formError.message}');
+          }
+          unawaited(form.dispose());
+          if (!completer.isCompleted) completer.complete();
+        });
+      },
+      (formError) {
+        debugPrint('UMP consent form load failed: ${formError.message}');
+        if (!completer.isCompleted) completer.complete();
+      },
+    );
+    return completer.future;
+  }
+
+  static Future<void> _requestTrackingAuthorizationIfNeeded() async {
+    if (!Platform.isIOS) return;
+    try {
+      const channel = MethodChannel('com.pdfly/native');
+      await channel.invokeMethod<Map>('requestTrackingAuthorization');
+    } catch (error) {
+      debugPrint('ATT authorization request skipped: $error');
+    }
+  }
+
   /// Initializes the Mobile Ads SDK and preloads the first ads.
   ///
   /// Safe to call more than once. Failures are logged and never block app start.
   static Future<void> initialize() async {
+    if (kIsWeb || (!Platform.isIOS && !Platform.isAndroid)) return;
     if (_initialized || _initializing) return;
     _initializing = true;
     try {
       await MobileAds.instance.initialize();
       _initialized = true;
+      initializedNotifier.value = true;
       debugPrint(
         'AdMob initialized with live IDs '
         '(app: ${AdConfig.appId}, banner: ${AdConfig.bannerAdUnitId}, '

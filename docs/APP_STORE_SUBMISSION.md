@@ -27,11 +27,13 @@ Constants live in `lib/app/constants/app_links.dart`.
 
 ## Pre-submission checks
 
-- Hosted privacy page must match actual SDKs and App Privacy answers. Current page
-  lists Firebase Analytics, Firebase Remote Config, Crashlytics and OneSignal;
-  confirm those are used or update the page to match the app's actual AdMob +
-  store-purchase data practices.
-- Add `PrivacyInfo.xcprivacy`, UMP consent, ATT usage description (if tracking),
-  and AdMob `SKAdNetworkItems` before review.
-- Verify `pdfly_pro_monthly` and `pdfly_pro_yearly` both load and complete
-  sandbox purchases on a physical device.
+- **Implemented in repo:**
+  - `ios/Runner/PrivacyInfo.xcprivacy` added and linked in Xcode (`Runner` resources).
+  - `NSUserTrackingUsageDescription`, `SKAdNetworkItems`, and `ITSAppUsesNonExemptEncryption` (`false`) added to `ios/Runner/Info.plist`.
+  - Google UMP consent + iOS ATT (`ATTrackingManager`) wired in `AdService.gatherConsentAndInitialize()` before `MobileAds.instance.initialize()`.
+- **Remaining external / manual checks:**
+  - Hosted privacy page must match actual SDKs and App Privacy answers. Current page
+    lists Firebase Analytics, Firebase Remote Config, Crashlytics and OneSignal;
+    update the page to match the app's actual AdMob + store-purchase data practices.
+  - Verify `pdfly_pro_monthly` and `pdfly_pro_yearly` both load and complete
+    sandbox purchases on a physical device.

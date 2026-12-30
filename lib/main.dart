@@ -6,7 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'app/state/providers.dart';
 import 'core/services/storage_service.dart';
-import 'services/ad_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +17,6 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService();
   await storage.init();
-  await AdService.initialize();
   runApp(
     ProviderScope(
       overrides: [

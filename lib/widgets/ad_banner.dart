@@ -19,6 +19,7 @@ class AdBanner extends ConsumerStatefulWidget {
 
 class _AdBannerState extends ConsumerState<AdBanner> {
   BannerAd? _banner;
+  bool _listeningForInit = false;
 
   @override
   void initState() {
@@ -26,8 +27,26 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     _loadBanner();
   }
 
+  void _onAdsInitialized() {
+    if (!AdService.isInitialized || !mounted) return;
+    _stopListeningForInit();
+    _loadBanner();
+  }
+
+  void _stopListeningForInit() {
+    if (!_listeningForInit) return;
+    _listeningForInit = false;
+    AdService.initializedNotifier.removeListener(_onAdsInitialized);
+  }
+
   void _loadBanner() {
-    if (!AdService.isInitialized) return;
+    if (!AdService.isInitialized) {
+      if (!_listeningForInit) {
+        _listeningForInit = true;
+        AdService.initializedNotifier.addListener(_onAdsInitialized);
+      }
+      return;
+    }
 
     late final BannerAd banner;
     var disposed = false;
@@ -67,6 +86,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   @override
   void dispose() {
+    _stopListeningForInit();
     _banner?.dispose();
     _banner = null;
     super.dispose();

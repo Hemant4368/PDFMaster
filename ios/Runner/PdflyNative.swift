@@ -5,6 +5,7 @@ import Vision
 import CoreImage
 import UIKit
 import CoreText
+import AppTrackingTransparency
 
 struct NativeError: LocalizedError {
   let message: String
@@ -57,8 +58,28 @@ final class PdflyNative {
     case "applyOverlays": return try applyOverlays(args)
     case "ocrPdf": return try ocrPdf(args)
     case "enhanceScan": return try enhanceScan(args)
+    case "requestTrackingAuthorization": return requestTrackingAuthorization()
     default: throw NativeError("Unknown native method: \(method)")
     }
+  }
+
+  private func requestTrackingAuthorization() -> [String: Any] {
+    if #available(iOS 14, *) {
+      if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+        let sem = DispatchSemaphore(value: 0)
+        var status: ATTrackingManager.AuthorizationStatus = .notDetermined
+        DispatchQueue.main.async {
+          ATTrackingManager.requestTrackingAuthorization { result in
+            status = result
+            sem.signal()
+          }
+        }
+        _ = sem.wait(timeout: .now() + 60)
+        return ["status": status.rawValue]
+      }
+      return ["status": ATTrackingManager.trackingAuthorizationStatus.rawValue]
+    }
+    return ["status": 3]
   }
 
   // MARK: - Helpers
