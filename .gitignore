@@ -2,3 +2,8 @@
 .code-review-graph/
 /.claude-flow
 /.claude
+/analysis
+/build
+/test
+/.dart_tool
+*.xapk

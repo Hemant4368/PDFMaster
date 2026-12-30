@@ -1,6 +1,0 @@
-framework module Pods_PDFMasterShareExtension {
-  umbrella header "Pods-PDFMasterShareExtension-umbrella.h"
-
-  export *
-  module * { export * }
-}
